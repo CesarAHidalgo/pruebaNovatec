@@ -85,6 +85,16 @@ class ApplicationIntegrationIT {
             VALUES (?, '111', 'P1', 100, 'COP', 0, 'PENDING', CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 0)
             """, UUID.randomUUID())).isInstanceOf(org.springframework.dao.DataIntegrityViolationException.class);
     }
+    @Test void openApiDocumentsBusinessRejectionAndTemporaryFailures() throws Exception {
+        mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.info.title").value("Solicitudes de apertura"))
+            .andExpect(jsonPath("$.paths['/api/applications'].post.responses['201']").exists())
+            .andExpect(jsonPath("$.paths['/api/applications'].post.responses['503']").exists())
+            .andExpect(jsonPath("$.paths['/api/applications/{id}/approve'].post").exists());
+        mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+        mvc.perform(get("/actuator/info")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.productsCircuitBreaker.state").value("CLOSED"));
+    }
     @Test void outageReturns503WithoutPersistingAndListsByCustomer() throws Exception {
         when(products.find("P1")).thenThrow(new ApiException(org.springframework.http.HttpStatus.SERVICE_UNAVAILABLE, "Intente más tarde"));
         mvc.perform(post("/api/applications").contentType("application/json")

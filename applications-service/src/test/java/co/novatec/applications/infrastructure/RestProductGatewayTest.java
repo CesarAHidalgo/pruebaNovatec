@@ -1,5 +1,6 @@
 package co.novatec.applications.infrastructure;
 import co.novatec.applications.api.ApiException;
+import io.github.resilience4j.circuitbreaker.CircuitBreaker;
 import com.sun.net.httpserver.HttpServer;
 import java.net.InetSocketAddress;
 import java.nio.charset.StandardCharsets;
@@ -26,7 +27,7 @@ class RestProductGatewayTest {
             try (var out = exchange.getResponseBody()) { out.write(payload); }
         });
         server.start();
-        gateway = new RestProductGateway(RestClient.builder(), "http://127.0.0.1:" + server.getAddress().getPort(), 1000);
+        gateway = new RestProductGateway(RestClient.builder(), "http://127.0.0.1:" + server.getAddress().getPort(), 1000, CircuitBreaker.ofDefaults("test"));
     }
     @AfterEach void stop() { server.stop(0); MDC.clear(); }
     @Test void deserializesRealHttpResponseAndPropagatesCorrelation() {
@@ -42,7 +43,7 @@ class RestProductGatewayTest {
     }
     @Test void timesOutWithoutAcceptingProduct() {
         delay = 500;
-        gateway = new RestProductGateway(RestClient.builder(), "http://127.0.0.1:" + server.getAddress().getPort(), 100);
+        gateway = new RestProductGateway(RestClient.builder(), "http://127.0.0.1:" + server.getAddress().getPort(), 100, CircuitBreaker.ofDefaults("timeout-test"));
         assertThatThrownBy(() -> gateway.find("P1")).isInstanceOfSatisfying(ApiException.class, ex -> assertThat(ex.status().value()).isEqualTo(503));
     }
     @Test void incompleteResponseFailsClosed() {

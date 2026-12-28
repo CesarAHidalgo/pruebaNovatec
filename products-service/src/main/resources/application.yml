@@ -46,3 +46,11 @@ products:
   timeout-ms: ${PRODUCTS_TIMEOUT_MS:2500}
 outbox:
   delay-ms: 1000
+
+springdoc:
+  paths-to-match: /api/**
+  override-with-generic-response: false
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha

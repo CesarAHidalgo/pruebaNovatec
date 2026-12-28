@@ -44,5 +44,19 @@ logging:
 products:
   base-url: ${PRODUCTS_URL:http://localhost:8081}
   timeout-ms: ${PRODUCTS_TIMEOUT_MS:2500}
+  circuit-breaker:
+    window-size: ${PRODUCTS_CB_WINDOW_SIZE:10}
+    minimum-calls: ${PRODUCTS_CB_MINIMUM_CALLS:5}
+    failure-threshold: ${PRODUCTS_CB_FAILURE_THRESHOLD:50}
+    open-seconds: ${PRODUCTS_CB_OPEN_SECONDS:15}
+    half-open-calls: ${PRODUCTS_CB_HALF_OPEN_CALLS:2}
 outbox:
   delay-ms: 1000
+
+springdoc:
+  paths-to-match: /api/**
+  override-with-generic-response: false
+  swagger-ui:
+    path: /swagger-ui.html
+    operations-sorter: method
+    tags-sorter: alpha

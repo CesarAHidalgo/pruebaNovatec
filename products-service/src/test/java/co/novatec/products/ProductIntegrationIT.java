@@ -83,4 +83,12 @@ class ProductIntegrationIT {
             .andExpect(jsonPath("$.correlationId").value("check-404"));
         mvc.perform(get("/api/products").param("size", "0")).andExpect(status().isBadRequest());
     }
+    @Test void openApiDocumentsCatalogAndSwaggerIsServed() throws Exception {
+        mvc.perform(get("/v3/api-docs")).andExpect(status().isOk())
+            .andExpect(jsonPath("$.info.title").value("Catálogo de productos"))
+            .andExpect(jsonPath("$.paths['/api/products'].post.responses['201']").exists())
+            .andExpect(jsonPath("$.paths['/api/products/{code}/status'].patch").exists())
+            .andExpect(jsonPath("$.components.schemas.ProductInput.properties.currency.enum").isArray());
+        mvc.perform(get("/swagger-ui/index.html")).andExpect(status().isOk());
+    }
 }

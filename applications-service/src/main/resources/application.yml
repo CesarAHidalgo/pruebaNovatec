@@ -1,0 +1,48 @@
+server:
+  port: ${PORT:8080}
+spring:
+  application:
+    name: applications-service
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USER}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+  rabbitmq:
+    host: ${RABBIT_HOST:localhost}
+    username: ${RABBIT_USER:novatec}
+    password: ${RABBIT_PASSWORD}
+    publisher-confirm-type: correlated
+    publisher-returns: true
+    template:
+      mandatory: true
+    listener:
+      simple:
+        default-requeue-rejected: false
+        retry:
+          enabled: true
+          initial-interval: 1s
+          max-attempts: 4
+          multiplier: 2
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      show-details: never
+logging:
+  pattern:
+    level: '%5p [${spring.application.name:},%X{correlationId:-}]'
+products:
+  base-url: ${PRODUCTS_URL:http://localhost:8081}
+  timeout-ms: ${PRODUCTS_TIMEOUT_MS:2500}
+outbox:
+  delay-ms: 1000

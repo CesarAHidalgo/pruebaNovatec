@@ -1,0 +1,56 @@
+@products = http://localhost:8081
+@applications = http://localhost:8082
+@applicationId = REEMPLAZAR_UUID
+
+### Crear producto
+POST {{products}}/api/products
+Content-Type: application/json
+X-Correlation-ID: demo-http-001
+
+{"code":"CDT_COP","name":"CDT pesos","type":"CDT","description":"CDT de demostración","annualRate":9.5,"minimumAmount":500000,"currency":"COP","status":"ACTIVE"}
+
+### Consultar producto
+GET {{products}}/api/products/CDT_COP
+
+### Filtrar catálogo
+GET {{products}}/api/products?type=CDT&status=ACTIVE&minRate=0&maxRate=100&page=0&size=20
+
+### Actualizar producto activo
+PUT {{products}}/api/products/CDT_COP
+Content-Type: application/json
+
+{"code":"CDT_COP","name":"CDT pesos","type":"CDT","description":"Descripción actualizada","annualRate":10,"minimumAmount":500000,"currency":"COP","status":"ACTIVE"}
+
+### Crear solicitud pendiente
+POST {{applications}}/api/applications
+Content-Type: application/json
+X-Correlation-ID: demo-http-001
+
+{"customerDocument":"100000002","productCode":"CDT_COP","initialAmount":500000,"currency":"COP"}
+
+### Crear solicitud rechazada por monto
+POST {{applications}}/api/applications
+Content-Type: application/json
+
+{"customerDocument":"100000003","productCode":"CDT_COP","initialAmount":1,"currency":"COP"}
+
+### Consultar solicitud
+GET {{applications}}/api/applications/{{applicationId}}
+
+### Aprobar solo pendientes
+POST {{applications}}/api/applications/{{applicationId}}/approve
+
+### Solicitudes del cliente
+GET {{applications}}/api/applications?customerDocument=100000002&page=0&size=20
+
+### Desactivar y publicar evento
+PATCH {{products}}/api/products/CDT_COP/status
+Content-Type: application/json
+
+{"status":"INACTIVE"}
+
+### Reactivar
+PATCH {{products}}/api/products/CDT_COP/status
+Content-Type: application/json
+
+{"status":"ACTIVE"}

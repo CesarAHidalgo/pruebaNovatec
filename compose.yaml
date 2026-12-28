@@ -84,6 +84,15 @@ services:
     working_dir: /workspace
     volumes: ['.:/workspace', 'maven-cache:/root/.m2']
     command: [mvn, -B, -ntp, verify]
+  smoke:
+    image: python:3.13-alpine
+    profiles: [test]
+    working_dir: /workspace
+    volumes: ['./scripts:/workspace/scripts:ro']
+    environment:
+      PRODUCTS_URL: http://products-service:8080
+      APPLICATIONS_URL: http://applications-service:8080
+    command: [python, scripts/smoke.py]
 volumes:
   products-data:
   applications-data:

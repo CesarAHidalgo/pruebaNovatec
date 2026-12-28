@@ -49,6 +49,21 @@ class ProductIntegrationIT {
         assertThatThrownBy(() -> service.create(input("P1", ProductType.CDT, "5"))).isInstanceOf(ApiException.class);
         assertThat(jdbc.queryForObject("SELECT count(*) FROM products", Integer.class)).isEqualTo(1);
     }
+    @Test void outboxFailureRollsBackProductDeactivation() {
+        service.create(input("P1", ProductType.CDT, "5"));
+        jdbc.execute("CREATE FUNCTION simulate_outbox_failure() RETURNS trigger LANGUAGE plpgsql AS $$ BEGIN RAISE EXCEPTION 'simulated failure'; END; $$");
+        jdbc.execute("CREATE TRIGGER fail_outbox BEFORE INSERT ON outbox_events FOR EACH ROW EXECUTE FUNCTION simulate_outbox_failure()");
+        try {
+            assertThatThrownBy(() -> service.changeStatus("P1", ProductStatus.INACTIVE))
+                .isInstanceOf(org.springframework.dao.DataAccessException.class);
+            assertThat(service.get("P1").status()).isEqualTo(ProductStatus.ACTIVE);
+            assertThat(service.get("P1").version()).isZero();
+            assertThat(jdbc.queryForObject("SELECT count(*) FROM outbox_events", Integer.class)).isZero();
+        } finally {
+            jdbc.execute("DROP TRIGGER fail_outbox ON outbox_events");
+            jdbc.execute("DROP FUNCTION simulate_outbox_failure()");
+        }
+    }
     @Test void combinesFiltersAndPaginates() throws Exception {
         service.create(input("P1", ProductType.CDT, "5"));
         service.create(input("P2", ProductType.CDT, "8"));

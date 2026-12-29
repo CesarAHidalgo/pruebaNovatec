@@ -12,3 +12,8 @@ __pycache__/
 **/.angular/
 **/test-results/
 **/playwright-report/
+
+# Material personal de preparación: no publicar.
+/docs/defensa-tecnica.md
+/Defensa-tecnica-Novatec.html
+/material-privado/

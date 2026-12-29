@@ -4,7 +4,7 @@
 
 Prueba técnica de Líder Técnico Java. **products-service** administra el catálogo; **applications-service** registra y aprueba solicitudes. Cada servicio es propietario exclusivo de su base PostgreSQL. No hay consultas ni claves foráneas entre bases.
 
-[Resultados de validación](docs/validacion.md) · [Guía de defensa técnica](docs/defensa-tecnica.md)
+[Resultados de validación](docs/validacion.md)
 
 ## 1. Solución y decisiones
 

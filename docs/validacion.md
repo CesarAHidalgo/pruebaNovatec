@@ -1,6 +1,6 @@
 # Validación de la entrega
 
-Validación ampliada el 28 de diciembre de 2026: OpenAPI, circuit breaker y frontend Angular. Los resultados siguientes corresponden a ejecuciones reales. El commit `f0d113c` pasó el [workflow completo](https://github.com/CesarAHidalgo/pruebaNovatec/actions/runs/52413247931), incluidos los 59 tests Java, construcción Angular, 17 verificaciones de aceptación, 8 escenarios de navegador y la caída/recuperación real del circuito.
+Validación ampliada el 28 de diciembre de 2026: OpenAPI, circuit breaker y frontend Angular. Los resultados siguientes corresponden a ejecuciones reales. El código funcional de esta entrega pasó el [workflow completo](https://github.com/CesarAHidalgo/pruebaNovatec/actions/runs/52413247931), incluidos los 59 tests Java, construcción Angular, 17 verificaciones de aceptación, 8 escenarios de navegador y la caída/recuperación real del circuito.
 
 | Grupo | Resultado |
 | --- | --- |

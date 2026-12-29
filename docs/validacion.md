@@ -1,6 +1,6 @@
 # Validación de la entrega
 
-Validación ampliada el 28 de diciembre de 2026: OpenAPI, circuit breaker y frontend Angular. Los resultados siguientes corresponden a ejecuciones reales; los reportes se publican en GitHub Actions.
+Validación ampliada el 28 de diciembre de 2026: OpenAPI, circuit breaker y frontend Angular. Los resultados siguientes corresponden a ejecuciones reales. El commit `f0d113c` pasó el [workflow completo](https://github.com/CesarAHidalgo/pruebaNovatec/actions/runs/52413247931), incluidos los 59 tests Java, construcción Angular, 17 verificaciones de aceptación, 8 escenarios de navegador y la caída/recuperación real del circuito.
 
 | Grupo | Resultado |
 | --- | --- |
@@ -34,7 +34,7 @@ python3 scripts/circuit-breaker-check.py
 
 El segundo comando requiere Python 3 y detiene temporalmente productos; no debe ejecutarse simultáneamente con otras pruebas. Comprueba OPEN, 503 sin aprobar la solicitud existente y recuperación hasta CLOSED. El servicio se reinicia en `finally`.
 
-La entrega inicial del backend también se verificó desde un clon de GitHub con proyecto Compose y volúmenes separados, sin reutilizar bases de datos. La validación ampliada incluye la construcción del frontend y su conexión a las APIs a través de Nginx.
+La entrega inicial del backend también se verificó desde un clon de GitHub con proyecto Compose y volúmenes separados, sin reutilizar bases de datos. La validación final en GitHub Actions partió de un checkout limpio y construyó la plataforma completa con volúmenes nuevos: ambos servicios, PostgreSQL, RabbitMQ y Angular/Nginx. Los escenarios de aceptación y navegador pasaron en ese entorno.
 
 También se comprobaron tres escenarios reales de fallo y recuperación, deteniendo únicamente contenedores de esta prueba:
 

@@ -1,17 +1,19 @@
 # Validación de la entrega
 
-Ejecutada el 28 de diciembre de 2026 sobre el código del commit `742e521`.
+Validación ampliada el 28 de diciembre de 2026: OpenAPI, circuit breaker y frontend Angular. Los resultados siguientes corresponden a ejecuciones reales; los reportes se publican en GitHub Actions.
 
 | Grupo | Resultado |
 | --- | --- |
 | Productos: unitarias y validación | 22 pruebas, 0 fallos, 0 omitidas |
-| Productos: integración PostgreSQL | 5 pruebas, 0 fallos, 0 omitidas |
-| Solicitudes: unitarias y cliente HTTP | 18 pruebas, 0 fallos, 0 omitidas |
-| Solicitudes: integración PostgreSQL | 6 pruebas, 0 fallos, 0 omitidas |
+| Productos: integración PostgreSQL | 6 pruebas, 0 fallos, 0 omitidas |
+| Solicitudes: unitarias y cliente HTTP | 24 pruebas, 0 fallos, 0 omitidas |
+| Solicitudes: integración PostgreSQL | 7 pruebas, 0 fallos, 0 omitidas |
 | Aceptación con ambos servicios y RabbitMQ | 17 verificaciones correctas |
-| Clon nuevo, volúmenes nuevos y construcción Docker | Inicio saludable y 17 verificaciones de aceptación correctas |
+| Navegador Chromium: flujos, móvil y Swagger | 8 escenarios correctos |
+| Circuit breaker con caída real | Apertura, aprobación bloqueada y recuperación correctas |
+| Construcción Angular para producción | Correcta, dentro de Docker |
 
-Las 51 pruebas Java se reproducen con:
+Las 59 pruebas Java se reproducen con:
 
 ```bash
 docker compose -f compose.yaml -f compose.integration.yaml --profile test run --rm integration-tests
@@ -23,7 +25,16 @@ La aceptación se reproduce después de iniciar la plataforma:
 docker compose --profile test run --rm smoke
 ```
 
-La instalación limpia se verificó desde un clon de GitHub en otra carpeta, con un proyecto Compose separado y puertos 18081, 18082 y 25672 para coexistir con el entorno principal. No se reutilizaron bases de datos. Se reutilizó la caché local de imágenes y dependencias.
+Los ocho escenarios de navegador se ejecutan contra los servicios reales y PostgreSQL/RabbitMQ. Cubren creación y edición, rechazo por monto, duplicado pendiente, aprobación, desactivación/reactivación con evento, validación de campos, manejo de 503, carga de demo, vista móvil, escritorio y Swagger. Solo los escenarios específicos de 503 y catálogo vacío interceptan una respuesta HTTP; sus reintentos/carga usan la API real.
+
+```bash
+docker compose --profile test run --rm frontend-tests
+python3 scripts/circuit-breaker-check.py
+```
+
+El segundo comando requiere Python 3 y detiene temporalmente productos; no debe ejecutarse simultáneamente con otras pruebas. Comprueba OPEN, 503 sin aprobar la solicitud existente y recuperación hasta CLOSED. El servicio se reinicia en `finally`.
+
+La entrega inicial del backend también se verificó desde un clon de GitHub con proyecto Compose y volúmenes separados, sin reutilizar bases de datos. La validación ampliada incluye la construcción del frontend y su conexión a las APIs a través de Nginx.
 
 También se comprobaron tres escenarios reales de fallo y recuperación, deteniendo únicamente contenedores de esta prueba:
 
@@ -31,6 +42,6 @@ También se comprobaron tres escenarios reales de fallo y recuperación, detenie
 2. **RabbitMQ detenido:** la desactivación se confirmó en productos y su evento quedó pendiente en el outbox. La solicitud continuó pendiente mientras no había entrega.
 3. **RabbitMQ reiniciado:** el publicador entregó el evento almacenado y la solicitud pasó a rechazada con motivo `producto desactivado`. Los servicios volvieron a estado saludable.
 
-Los escenarios de desconexión se ejecutaron como comprobación local adicional; el script de aceptación del repositorio no detiene servicios. Las pruebas de outbox y cliente HTTP sí automatizan casos de fallo aislados.
+La desconexión de RabbitMQ se comprobó localmente en la entrega inicial. La caída de productos y recuperación del circuit breaker están automatizadas en el nuevo script y en CI. Las pruebas unitarias verifican también que 404 no abra el circuito y que OPEN no envíe tráfico HTTP.
 
-CI del código validado: [GitHub Actions](https://github.com/CesarAHidalgo/pruebaNovatec/actions/runs/52322323381). Los reportes JUnit y JaCoCo se publican como artefactos del workflow. La evidencia no constituye una prueba de carga ni una garantía de disponibilidad en producción.
+CI y reportes de cada revisión: [GitHub Actions](https://github.com/CesarAHidalgo/pruebaNovatec/actions/workflows/ci.yml). El workflow publica JUnit, JaCoCo y reportes de Playwright. La evidencia no constituye una prueba de carga ni una garantía de disponibilidad en producción.

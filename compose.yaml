@@ -67,6 +67,12 @@ services:
       RABBIT_HOST: rabbitmq
       RABBIT_PASSWORD: ${RABBITMQ_PASSWORD:-rabbit_local}
       PRODUCTS_URL: http://products-service:8080
+      PRODUCTS_TIMEOUT_MS: ${PRODUCTS_TIMEOUT_MS:-2500}
+      PRODUCTS_CB_WINDOW_SIZE: ${PRODUCTS_CB_WINDOW_SIZE:-10}
+      PRODUCTS_CB_MINIMUM_CALLS: ${PRODUCTS_CB_MINIMUM_CALLS:-5}
+      PRODUCTS_CB_FAILURE_THRESHOLD: ${PRODUCTS_CB_FAILURE_THRESHOLD:-50}
+      PRODUCTS_CB_OPEN_SECONDS: ${PRODUCTS_CB_OPEN_SECONDS:-15}
+      PRODUCTS_CB_HALF_OPEN_CALLS: ${PRODUCTS_CB_HALF_OPEN_CALLS:-2}
     ports: ['127.0.0.1:${APPLICATIONS_PORT:-8082}:8080']
     depends_on:
       applications-db: {condition: service_healthy}
@@ -78,6 +84,27 @@ services:
       timeout: 3s
       retries: 20
       start_period: 40s
+  frontend:
+    build: ./frontend
+    ports: ['127.0.0.1:${FRONTEND_PORT:-4200}:8080']
+    depends_on:
+      products-service: {condition: service_healthy}
+      applications-service: {condition: service_healthy}
+    healthcheck:
+      test: [CMD, wget, -q, --spider, 'http://127.0.0.1:8080/health']
+      interval: 10s
+      timeout: 3s
+      retries: 10
+  frontend-tests:
+    image: mcr.microsoft.com/playwright:v1.66.1-noble
+    profiles: [test]
+    working_dir: /workspace
+    volumes: ['./frontend:/workspace', 'frontend-test-modules:/workspace/node_modules']
+    environment:
+      BASE_URL: http://frontend:8080
+      PRODUCTS_URL: http://products-service:8080
+      APPLICATIONS_URL: http://applications-service:8080
+    command: [sh, -c, 'npm ci --no-audit --no-fund && npm run test:e2e']
   tests:
     image: maven:3.9.11-eclipse-temurin-21
     profiles: [test]
@@ -98,3 +125,4 @@ volumes:
   applications-data:
   rabbit-data:
   maven-cache:
+  frontend-test-modules:

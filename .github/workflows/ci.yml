@@ -5,7 +5,7 @@ permissions:
 jobs:
   verify:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-java@v4
@@ -15,6 +15,17 @@ jobs:
           cache: maven
       - name: Unit, HTTP and PostgreSQL integration tests
         run: ./mvnw -B -ntp -Pintegration verify
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install and build Angular
+        working-directory: frontend
+        run: |
+          npm ci --no-audit --no-fund
+          npm run build
+          npx playwright install --with-deps chromium
       - name: Upload reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -28,6 +39,19 @@ jobs:
         run: docker compose up -d --build --wait --wait-timeout 180
       - name: Acceptance smoke test
         run: docker compose --profile test run --rm smoke
+      - name: Browser tests including mobile and Swagger
+        working-directory: frontend
+        run: npm run test:e2e
+      - name: Live circuit breaker failure and recovery
+        run: python3 scripts/circuit-breaker-check.py
+      - name: Browser reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: browser-reports
+          path: |
+            frontend/playwright-report
+            frontend/test-results
       - name: Logs on failure
         if: failure()
         run: docker compose logs --no-color
